@@ -20,7 +20,7 @@ logo_path = APP_DIR / "assets" / "logo.svg"
 
 # Configurações da página
 st.set_page_config(
-    page_title="DocMind AI",
+    page_title="Ask2PDF AI",
     page_icon=str(logo_path),
     layout="wide",
     initial_sidebar_state="expanded"
@@ -151,7 +151,7 @@ with st.sidebar:
 
     with title_col:
         st.markdown(
-            '<div class="brand-name">DocMind <span>AI</span></div>',
+            '<div class="brand-name">Ask2PDF <span>AI</span></div>',
             unsafe_allow_html=True
         )
 
@@ -188,7 +188,7 @@ with st.sidebar:
         disabled=True
     )
 
-    st.caption("DocMind AI | v1.0.0")
+    st.caption("Ask2PDF AI | v1.0.0")
 
 
 # Área principal
@@ -236,7 +236,7 @@ with chat_column:
 
                 st.markdown(
                     """
-                    **Olá! Sou o DocMind AI.**
+                    **Olá! Sou o Ask2PDF AI.**
 
                     Carregue um documento PDF para começarmos.
 

@@ -1,6 +1,6 @@
 # Arquitetura do projeto
 
-O DocMind AI utiliza a arquitetura RAG para recuperar
+O Ask2PDF AI utiliza a arquitetura RAG para recuperar
 informações de documentos PDF e gerar respostas contextualizadas.
 
 ## Fluxo de processamento

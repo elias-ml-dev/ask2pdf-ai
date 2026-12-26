@@ -1,5 +1,5 @@
 [project]
-name = "docmind-ai"
+name = "ask2pdf-ai"
 version = "0.1.0"
 description = "Assistente inteligente de documentos utilizando IA generativa e arquitetura RAG."
 authors = [
