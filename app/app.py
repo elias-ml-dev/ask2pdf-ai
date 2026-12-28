@@ -1,15 +1,16 @@
-
 import streamlit as st
 import base64
 import chromadb
 import tempfile
+
+from google.genai.errors import ServerError
 
 from pathlib import Path
 from uuid import uuid4
 
 from src.embeddings import load_model
 from src.generation import create_gemini_client
-from src.rag import index_document
+from src.rag import index_document, ask_question
 from src.vector_store import get_collection
 
 
@@ -133,7 +134,7 @@ def process_uploaded_document(uploaded_file):
     st.session_state.total_chunks = total_chunks
 
     st.session_state.embedding_dimension = (
-        st.session_state.model.get_sentence_embedding_dimension()
+        st.session_state.model.get_embedding_dimension()
     )
 
     st.session_state.document_processed = True
@@ -177,7 +178,7 @@ with st.sidebar:
         with st.spinner("Processando documento..."):
 
             process_uploaded_document(uploaded_file)
-            
+
         st.success("Documento processado com sucesso!")
 
     st.divider()
@@ -209,7 +210,13 @@ with chat_column:
 
     st.divider()
 
-    with st.container(height=470, border=False):
+    chat_container = st.container(
+        height=470,
+        border=False
+    )
+
+    # Mensagem inicial do assistente
+    with chat_container:
 
         with st.chat_message(
             "assistant",
@@ -218,9 +225,7 @@ with chat_column:
 
             if st.session_state.document_processed:
 
-                st.markdown(
-                    "**Documento processado!**"
-                )
+                st.markdown("**Documento processado!**")
 
                 st.write(
                     f"O documento {st.session_state.document_name} "
@@ -246,11 +251,59 @@ with chat_column:
                     """
                 )
 
-    st.chat_input(
+    # Captura da pergunta
+    question = st.chat_input(
         "Faça uma pergunta sobre o documento...",
-        disabled=True
+        disabled=not st.session_state.document_processed
     )
 
+    # Consulta ao pipeline RAG
+    if question:
+
+        with chat_container:
+
+            # Mensagem do usuário
+            with st.chat_message("user"):
+
+                st.markdown(question)
+
+            # Mensagem do assistente
+            with st.chat_message(
+                "assistant",
+                avatar=str(logo_path)
+            ):
+
+                try:
+
+                    with st.spinner("Analisando o documento..."):
+
+                        answer = ask_question(
+                            question,
+                            st.session_state.model,
+                            st.session_state.collection,
+                            st.session_state.gemini_client
+                        )
+
+                    st.markdown(answer)
+
+                except ServerError as error:
+
+                    if error.code == 503:
+
+                        st.warning(
+                            "O modelo de inteligência artificial "
+                            "está temporariamente indisponível. "
+                            "Tente novamente em alguns instantes."
+                        )
+
+                    else:
+
+                        st.error(
+                            "Ocorreu um erro no serviço de "
+                            "inteligência artificial."
+                        )
+
+    # Rodapé do chat
     st.markdown(
         '<div class="chat-footer">'
         'Respostas baseadas no conteúdo do documento.'

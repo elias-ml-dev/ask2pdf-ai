@@ -10,7 +10,10 @@ from src.generation import (
     generate_answer
 )
 
+
+# Pipeline de indexação
 def index_document(file_path, model, collection):
+
     pages = extract_pdf(file_path)
 
     chunks = process_pages(pages)
@@ -21,7 +24,10 @@ def index_document(file_path, model, collection):
 
     return len(chunks)
 
+
+# Pipeline de consulta
 def ask_question(question, model, collection, gemini_client):
+
     results = search_documents(question, model, collection)
 
     context = build_context(results)
@@ -30,7 +36,10 @@ def ask_question(question, model, collection, gemini_client):
 
     return answer
 
+
+# Teste do pipeline pelo terminal
 if __name__ == "__main__":
+
     model = load_model()
 
     db_client = create_client()
@@ -48,7 +57,10 @@ if __name__ == "__main__":
 
     print(f"Chunks processados: {total_chunks}")
 
-    question = "Qual é o tipo de letra e o tamanho da fonte do texto do artigo completo?"
+    question = (
+        "Qual é o tipo de letra e o tamanho "
+        "da fonte do texto do artigo completo?"
+    )
 
     answer = ask_question(
         question,
